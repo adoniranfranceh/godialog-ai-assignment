@@ -3,10 +3,16 @@ FROM ruby:${RUBY_VERSION}
 
 WORKDIR /app
 
-RUN apt-get update -y
+RUN apt-get update -qq && \
+    apt-get install -y nodejs npm && \
+    npm install -g yarn && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
+
+RUN yarn install
 
 COPY . .
 
