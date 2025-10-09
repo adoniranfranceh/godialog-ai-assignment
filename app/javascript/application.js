@@ -1,7 +1,8 @@
 import { createApp } from 'vue'
-import ChatApp from './components/ChatApp.vue'
+
+import ChatbotManager from './components/ChatbotManager/index.vue'
 
 document.addEventListener('DOMContentLoaded', () => {
   const el = document.getElementById('chat-app')
-  if (el) createApp(ChatApp).mount(el)
+  if (el) createApp(ChatbotManager).mount(el)
 })
