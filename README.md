@@ -1,24 +1,31 @@
-# README
+# godialog-ai-assignment
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Este projeto é uma aplicação Full-Stack desenvolvida para a godialog.ai. O objetivo é construir uma plataforma para que usuários possam criar, gerenciar e testar perfis de chatbot definindo regras de conversação simples e simulando interações em tempo real.
 
-Things you may want to cover:
+## Setup
+O projeto é containerizado usando Docker para garantir um ambiente de desenvolvimento consistente e de fácil inicialização.
 
-* Ruby version
+### Pré-requisitos
+- Docker
+- Docker Compose
 
-* System dependencies
+### Passos de Inicialização
+#### 1. Copiar Arquivo de Ambiente:
+Crie o arquivo de ambiente local (`.env`) a partir do exemplo fornecido.
 
-* Configuration
+```bash
+cp .env.example .env
+```
 
-* Database creation
+#### 2. Criação das imagems:
+Este comando irá construir as imagens definidas no Dockerfile
+```bash
+docker-compose build
+```
 
-* Database initialization
+#### 3. Inicializar Contêineres:
+Inicie os serviços (Rails, PostgreSQL) em background (-d) ou em foreground para ver os logs diretamente.
 
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+```bash
+docker-compose up
+```
