@@ -5,4 +5,6 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   enum :role, { user: 5, admin: 10 }
+
+  has_many :chatbots, dependent: :destroy
 end
