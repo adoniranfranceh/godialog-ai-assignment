@@ -3,8 +3,9 @@ set -e
 
 rm -f tmp/pids/server.pid
 
-./bin/rails db:prepare
-echo "checking gems..."
-bundle check || bundle install
+echo "Checking gems..."
+bundle check || bundle install --jobs=4 --retry=3
 
-exec "$@"
+./bin/rails db:prepare
+
+exec foreman start -f Procfile.dev
