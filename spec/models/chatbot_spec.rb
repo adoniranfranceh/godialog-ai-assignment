@@ -20,7 +20,7 @@ RSpec.describe Chatbot, type: :model do
       expect(chatbot.errors[:name]).to include("can't be blank")
     end
 
-    it 'is invalid without a greeting' do 
+    it 'is invalid without a greeting' do
       chatbot = build(:chatbot, greeting: nil, user:)
 
       expect(chatbot).not_to be_valid

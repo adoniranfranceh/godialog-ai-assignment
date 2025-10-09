@@ -7,6 +7,6 @@ FactoryBot.define do
 
     factory :admin do
       role { :admin }
-    end 
+    end
   end
 end
