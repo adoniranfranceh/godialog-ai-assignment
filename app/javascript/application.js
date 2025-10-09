@@ -1,3 +1,7 @@
-// Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
-import "@hotwired/turbo-rails"
-import "controllers"
+import { createApp } from 'vue'
+import ChatApp from './components/ChatApp.vue'
+
+document.addEventListener('DOMContentLoaded', () => {
+  const el = document.getElementById('chat-app')
+  if (el) createApp(ChatApp).mount(el)
+})

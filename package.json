@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "vue": "3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10",
+    "esbuild-plugin-vue-next": "^0.1.4"
+  },
+  "scripts": {
+    "build": "node bin/esbuild.js",
+    "build:watch": "node bin/esbuild.js --watch"
+  }
+}
