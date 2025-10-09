@@ -1,4 +1,4 @@
-class Api::ChatbotsController < ApplicationController
+class Api::ChatbotsController < Api::ApplicationController
   before_action :set_chatbot, only: %i[show update destroy]
   before_action :authorize_chatbot_management, only: %i[show update destroy]
 
