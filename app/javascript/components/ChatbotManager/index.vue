@@ -16,8 +16,8 @@
 
 <script setup>
 import { ref } from 'vue'
-import ChatbotList from './ChatbotList.vue'
-import ChatbotForm from './ChatbotForm.vue'
+import ChatbotList from './ChatbotList/index.vue'
+import ChatbotForm from './ChatbotForm/index.vue'
 
 const showForm = ref(false)
 const selectedChatbot = ref(null)
