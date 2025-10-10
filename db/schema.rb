@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_09_163807) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_10_141926) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "chat_messages", force: :cascade do |t|
+    t.bigint "chatbot_id", null: false
+    t.string "user_name", null: false
+    t.text "content", null: false
+    t.integer "message_type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chatbot_id"], name: "index_chat_messages_on_chatbot_id"
+  end
 
   create_table "chatbots", force: :cascade do |t|
     t.string "name", null: false
@@ -37,5 +47,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_09_163807) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "chat_messages", "chatbots"
   add_foreign_key "chatbots", "users"
 end
