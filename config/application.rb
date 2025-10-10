@@ -25,5 +25,6 @@ module Godialog
     # config.eager_load_paths << Rails.root.join("extras")
     config.active_job.queue_adapter = :sidekiq
     config.cache_store = :redis_cache_store, { url: ENV.fetch("REDIS_URL") }
+    config.active_job.retry_jitter = 0.15
   end
 end
