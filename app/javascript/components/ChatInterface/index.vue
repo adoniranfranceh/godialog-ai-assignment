@@ -1,20 +1,24 @@
 <template>
-  <BackButton :disable="isSubmitting" @back="$emit('back')" />
-  <div class="chat-interface-container">
+  <BackButton :disabled="!isConnected" @back="handleBack" />
 
+  <div class="chat-interface-container">
     <div class="chat-interface">
       <ChatHeader 
         :chatbot="chatbot"
         :is-connected="isConnected"
+        :online-users="onlineUsers"
       />
 
       <ChatMessages 
         :messages="messages"
         :is-typing="isTyping"
+        :loading-history="isLoadingHistory"
+        :has-more="hasMore"
+        @load-more="handleLoadMore"
       />
 
       <ChatInput 
-        @send="sendMessage"
+        @send="handleSendMessage"
         :disabled="!isConnected"
       />
     </div>
@@ -22,55 +26,91 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue"
-import { subscribeToChatbot } from "../../channels/chatbot_channel"
-import ChatHeader from "../Chat/ChatHeader.vue"
-import ChatMessages from "../Chat/ChatMessages.vue"
-import ChatInput from "../Chat/ChatInput.vue"
-import BackButton from "../ui/BackButton.vue"
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useChatMessages } from '../../composables/useChatMessages'
+import { useChatConnection } from '../../composables/useChatConnection'
+import ChatHeader from '../Chat/ChatHeader.vue'
+import ChatMessages from '../Chat/ChatMessages.vue'
+import ChatInput from '../Chat/ChatInput.vue'
+import BackButton from '../ui/BackButton.vue'
 
 const props = defineProps({
-  chatbot: { type: Object, required: true },
+  chatbot: {
+    type: Object,
+    required: true
+  }
 })
 
-const messages = ref([])
-const isConnected = ref(false)
-const isTyping = ref(false)
-const isSubmitting = ref(false)
-let subscription = null
+const emit = defineEmits(['back'])
 
-const addMessage = (message) => {
-  messages.value.push({ id: Date.now(), ...message })
+const onlineUsers = ref(0)
+const isLoadingHistory = ref(false)
+
+const {
+  messages,
+  hasMore,
+  addMessage,
+  prependMessages,
+  oldestMessageId
+} = useChatMessages()
+
+const {
+  isConnected,
+  isTyping,
+  connect,
+  disconnect,
+  sendMessage,
+  loadHistory
+} = useChatConnection(props.chatbot.id, {
+  onHistory: (historyMessages, hasMoreMessages) => {
+    prependMessages(historyMessages.reverse())
+    isLoadingHistory.value = false
+    hasMore.value = hasMoreMessages
+  },
+
+  onUserMessage: (data) => {
+    addMessage(data)
+  },
+
+  onBotMessage: (data) => {
+    addMessage(data)
+  },
+
+  onSystemMessage: (data) => {
+    addMessage(data)
+    updateOnlineUsers(data)
+  }
+})
+
+const handleSendMessage = (text) => {
+  sendMessage(text)
 }
 
-const sendMessage = (text) => {
-  if (!text.trim() || !subscription) return
-  subscription.sendMessage(text, "You")
+const handleLoadMore = () => {
+  if (isLoadingHistory.value || !hasMore.value) return
+
+  isLoadingHistory.value = true
+  loadHistory(oldestMessageId.value)
+}
+
+const handleBack = () => {
+  emit('back')
+}
+
+const updateOnlineUsers = (data) => {
+  if (data.message.includes('joined')) {
+    onlineUsers.value++
+  } else if (data.message.includes('left')) {
+    onlineUsers.value = Math.max(0, onlineUsers.value - 1)
+  }
 }
 
 onMounted(() => {
-  addMessage({
-    type: "bot_message",
-    message: props.chatbot.greeting,
-    timestamp: new Date().toISOString(),
-  })
-
-  subscription = subscribeToChatbot(props.chatbot.id, {
-    onConnected: () => (isConnected.value = true),
-    onDisconnected: () => (isConnected.value = false),
-    onUserMessage: (data) => {
-      isTyping.value = true
-      addMessage(data)
-    },
-    onBotMessage: (data) => {
-      isTyping.value = false
-      addMessage(data)
-    },
-  })
+  connect()
 })
 
 onUnmounted(() => {
-  subscription?.unsubscribe()
+  disconnect()
 })
 </script>
 
@@ -87,8 +127,7 @@ onUnmounted(() => {
   height: 600px;
   background: white;
   border-radius: 12px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
-              0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   animation: slideUp 0.3s ease-out;
 }

@@ -1,28 +1,43 @@
 <template>
   <div class="chat-messages" ref="messagesContainer">
+    <div v-if="loadingHistory" class="loading-indicator-container">
+        <Icon icon="mdi:loading" class="loading-icon" />
+    </div>
+
     <div
       v-for="message in messages"
       :key="message.id"
-      class="message"
-      :class="message.type"
     >
-      <div class="message-avatar">
-        <Icon 
-          :icon="message.type === 'bot_message' ? 'mdi:robot' : 'mdi:account'" 
-          class="avatar-icon"
-        />
+      <div v-if="message.type === 'system_message'" class="system-notification">
+        <span class="system-text">{{ message.message }}</span>
+        <span class="message-time">
+          {{ formatTime(message.timestamp) }}
+        </span>
       </div>
-      <div class="message-content">
-        <div class="message-header">
-          <span class="message-author">
-            {{ message.type === 'bot_message' ? 'Bot' : message.user_name }}
-          </span>
-          <span class="message-time">
-            {{ formatTime(message.timestamp) }}
-          </span>
+
+      <div
+        v-else
+        class="message"
+        :class="message.type"
+      >
+        <div class="message-avatar">
+          <Icon
+            :icon="message.type === 'bot_message' ? 'mdi:robot' : 'mdi:account'"
+            class="avatar-icon"
+          />
         </div>
-        <div class="message-text">
-          {{ message.message }}
+        <div class="message-content">
+          <div class="message-header">
+            <span class="message-author">
+              {{ message.type === 'bot_message' ? `${message.user_name} Bot` : message.user_name }}
+            </span>
+            <span class="message-time">
+              {{ formatTime(message.timestamp) }}
+            </span>
+          </div>
+          <div class="message-text">
+            {{ message.message }}
+          </div>
         </div>
       </div>
     </div>
@@ -41,7 +56,7 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { Icon } from '@iconify/vue'
 
 const props = defineProps({
@@ -52,10 +67,16 @@ const props = defineProps({
   isTyping: {
     type: Boolean,
     default: false
+  },
+  loadingHistory: {
+    type: Boolean
   }
 })
 
+const emit = defineEmits(['load-more'])
+
 const messagesContainer = ref(null)
+const lastScrollHeight = ref(0)
 
 const formatTime = (timestamp) => {
   const date = new Date(timestamp)
@@ -73,7 +94,40 @@ const scrollToBottom = () => {
   })
 }
 
-watch(() => props.messages.length, scrollToBottom)
+const restoreScrollPosition = () => {
+  nextTick(() => {
+    if (messagesContainer.value && lastScrollHeight.value > 0) {
+      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight - lastScrollHeight.value
+      lastScrollHeight.value = 0
+    } else {
+       scrollToBottom()
+    }
+  })
+}
+
+const handleScroll = () => {
+  if (messagesContainer.value && messagesContainer.value.scrollTop === 0 && !props.loadingHistory) {
+    lastScrollHeight.value = messagesContainer.value.scrollHeight
+    emit('load-more')
+  }
+}
+
+onMounted(() => {
+    if (messagesContainer.value) {
+      messagesContainer.value.addEventListener('scroll', handleScroll)
+    }
+    window.addEventListener('scroll-to-bottom', scrollToBottom);
+    scrollToBottom()
+})
+
+onUnmounted(() => {
+    if (messagesContainer.value) {
+      messagesContainer.value.removeEventListener('scroll', handleScroll)
+    }
+    window.removeEventListener('scroll-to-bottom', scrollToBottom);
+})
+
+watch(() => props.messages.length, restoreScrollPosition)
 watch(() => props.isTyping, scrollToBottom)
 </script>
 
@@ -83,6 +137,24 @@ watch(() => props.isTyping, scrollToBottom)
   overflow-y: auto;
   padding: 1.5rem;
   background: #f9fafb;
+}
+
+.system-notification {
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.system-text {
+  display: inline-block;
+  font-size: 0.75rem;
+  color: #6b7280;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: #e5e7eb;
+  font-weight: 500;
 }
 
 .message {
@@ -181,6 +253,31 @@ watch(() => props.isTyping, scrollToBottom)
   }
   30% {
     transform: translateY(-10px);
+  }
+}
+
+.loading-indicator-container {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+  padding-top: 0.5rem;
+}
+
+.loading-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 auto;
+  color: #4f46e5;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 </style>
