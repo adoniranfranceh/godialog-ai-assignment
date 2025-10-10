@@ -1,15 +1,37 @@
 import consumer from "./consumer"
 
-consumer.subscriptions.create("ChatbotChannel", {
-  connected() {
-    // Called when the subscription is ready for use on the server
-  },
+export function subscribeToChatbot(chatbotId, callbacks) {
+  return consumer.subscriptions.create(
+    {
+      channel: "ChatbotChannel",
+      chatbot_id: chatbotId
+    },
+    {
+      connected() {
+        console.log("Connected to chatbot channel")
+        callbacks.onConnected?.()
+      },
 
-  disconnected() {
-    // Called when the subscription has been terminated by the server
-  },
+      disconnected() {
+        console.log("Disconnected from chatbot channel")
+        callbacks.onDisconnected?.()
+      },
 
-  received(data) {
-    // Called when there's incoming data on the websocket for this channel
-  }
-});
+      received(data) {
+        console.log("Received:", data)
+        if (data.type === 'user_message') {
+          callbacks.onUserMessage?.(data)
+        } else if (data.type === 'bot_message') {
+          callbacks.onBotMessage?.(data)
+        }
+      },
+
+      sendMessage(message, userName = 'Anonymous') {
+        this.perform('receive', {
+          message: message,
+          user_name: userName
+        })
+      }
+    }
+  )
+}
