@@ -24,5 +24,6 @@ module Godialog
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
     config.active_job.queue_adapter = :sidekiq
+    config.cache_store = :redis_cache_store, { url: ENV.fetch("REDIS_URL") }
   end
 end
