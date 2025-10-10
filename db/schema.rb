@@ -21,6 +21,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_10_141926) do
     t.integer "message_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["chatbot_id", "created_at"], name: "index_chat_messages_on_chatbot_id_and_created_at"
+    t.index ["chatbot_id", "id"], name: "index_chat_messages_on_chatbot_id_and_id", order: { id: :desc }
     t.index ["chatbot_id"], name: "index_chat_messages_on_chatbot_id"
   end
 
