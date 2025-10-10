@@ -34,8 +34,6 @@ defineProps({
     default: false
   }
 })
-
-defineEmits(['cancel'])
 </script>
 
 <style scoped>
