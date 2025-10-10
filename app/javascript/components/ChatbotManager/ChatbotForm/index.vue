@@ -1,4 +1,5 @@
 <template>
+  <BackButton :disable="isSubmitting" @back="$emit('back')" />
   <form @submit.prevent="handleSubmit" class="chatbot-form">
     <FormHeader :is-new="isNew" />
 
@@ -40,6 +41,7 @@ import FormInput from './FormInput.vue'
 import JsonEditor from './JsonEditor.vue'
 import FormActions from './FormActions.vue'
 import { useChatbotApi } from '../../../composables/useChatbotApi'
+import BackButton from '../../ui/BackButton.vue'
 
 const props = defineProps({
   chatbot: {
@@ -48,7 +50,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['saved', 'cancel'])
+const emit = defineEmits(['saved'])
 
 const isNew = computed(() => props.chatbot === '' || !props.chatbot?.id)
 
@@ -91,9 +93,9 @@ const handleSubmit = async () => {
   padding: 24px;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   background-color: white;
-  max-width: 600px;
+  max-width: 700px;
   width: 100%;
 }
 
