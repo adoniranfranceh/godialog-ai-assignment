@@ -13,6 +13,7 @@
         v-if="chatbots.length"
         :chatbots="chatbots"
         @edit-chatbot="$emit('edit-chatbot', $event)"
+        @test-chat="$emit('open-chat', $event)"
       />
 
       <div v-else class="empty-state">

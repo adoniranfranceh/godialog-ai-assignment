@@ -23,6 +23,10 @@
       </div>
   
       <div class="card-actions">
+        <button @click="$emit('test-chat', bot)" class="btn-test">
+          <Icon icon="mdi:message-text" class="icon" />
+          Test
+        </button>
         <button
           @click="$emit('edit-chatbot', bot)"
           class="btn-edit"
@@ -167,6 +171,16 @@ async function deleteChatbot(id) {
   font-size: 0.875rem;
   cursor: pointer;
   transition: all 0.2s;
+}
+
+.btn-test {
+  color: #7c3aed;
+  border-right: 1px solid #e5e7eb;
+}
+
+.btn-test:hover {
+  background-color: #f5f3ff;
+  color: #6d28d9;
 }
 
 .btn-edit {
