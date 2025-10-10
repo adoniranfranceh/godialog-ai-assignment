@@ -38,22 +38,11 @@ import { Icon } from '@iconify/vue'
 import ChatbotHeader from './ChatbotHeader.vue'
 import ChatbotGrind from './ChatbotGrid.vue'
 
-const chatbots = ref([])
-const loading = ref(true)
+defineProps({
+  chatbots: { type: Array, required: true },
+  loading: Boolean
+})
 
-async function fetchChatbots() {
-  try {
-    const response = await fetch('/api/chatbots')
-    if (!response.ok) throw new Error('Error searching for chatbots')
-    chatbots.value = await response.json()
-  } catch (error) {
-    console.error(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(fetchChatbots)
 </script>
 
 <style scoped>
