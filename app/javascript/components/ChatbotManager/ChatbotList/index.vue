@@ -9,7 +9,7 @@
     </div>
 
     <div v-else class="content">
-      <ChatbotGrind
+      <ChatbotGrid
         v-if="chatbots.length"
         :chatbots="chatbots"
         @edit-chatbot="$emit('edit-chatbot', $event)"
@@ -36,7 +36,7 @@
 <script setup>
 import { Icon } from '@iconify/vue'
 import ChatbotHeader from './ChatbotHeader.vue'
-import ChatbotGrind from './ChatbotGrid.vue'
+import ChatbotGrid from './ChatbotGrid.vue'
 
 defineProps({
   chatbots: { type: Array, required: true },

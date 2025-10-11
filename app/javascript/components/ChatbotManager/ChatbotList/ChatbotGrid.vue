@@ -7,7 +7,7 @@
       class="chatbot-card"
       @edit-chatbot="$emit('edit-chatbot', chatbot)"
       @test-chat="$emit('test-chat', chatbot)"
-      @delete-chat="$emit('delete-chat', chatbot)"
+      @delete-chat="$emit('delete-chat', chatbot.id)"
     />
   </div>
 </template>
