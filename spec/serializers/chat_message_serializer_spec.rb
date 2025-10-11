@@ -20,7 +20,7 @@ RSpec.describe ChatMessageSerializer, type: :serializer do
     it 'returns a hash with correct attributes' do
       expect(result).to include(
         id: 123,
-        message: 'Hello, World!',
+        content: 'Hello, World!',
         user_name: 'System'
       )
     end
