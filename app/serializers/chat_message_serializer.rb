@@ -9,7 +9,7 @@ class ChatMessageSerializer
     {
       id: message.id,
       type: message_type,
-      message: message.content,
+      content: message.content,
       user_name: message.user_name,
       timestamp: message.created_at.iso8601
     }
