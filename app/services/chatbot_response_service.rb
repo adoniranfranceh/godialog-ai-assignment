@@ -22,7 +22,10 @@ class ChatbotResponseService
   private
 
   def normalize_message(message)
-    message.strip.downcase.gsub(/[^\w\s]/, "")
+    I18n.transliterate(message.strip.downcase)
+        .gsub(/[^\w\s]/, "")
+        .squeeze(" ")
+        .strip
   end
 
   def find_exact_match(normalized)
@@ -30,7 +33,7 @@ class ChatbotResponseService
   end
 
   def find_partial_match(normalized)
-    rules.find { |key, _| normalized.include?(key) }&.last
+    rules.to_h.find { |key, _| normalized.include?(key.to_s) }&.last
   end
 
   def rules
