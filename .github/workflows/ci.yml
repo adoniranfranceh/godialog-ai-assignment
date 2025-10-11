@@ -25,6 +25,9 @@ jobs:
   scan_js:
     runs-on: ubuntu-latest
 
+    env:
+      REDIS_URL: redis://redis:6379/1
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -89,18 +92,17 @@ jobs:
         env:
           RAILS_ENV: test
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: password
+          POSTGRES_PASSWORD: postgres
           POSTGRES_HOST: postgres
           REDIS_URL: redis://redis:6379/1
-
         run: |
-          bin/rails db:create db:schema:load
+          bundle exec rails db:create db:schema:load
 
       - name: Run RSpec
         env:
           RAILS_ENV: test
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432
-          REDIS_URL: redis://localhost:6379/1
+          DATABASE_URL: postgres://postgres:postgres@postgres:5432/test
+          REDIS_URL: redis://redis:6379/1
         run: bundle exec rspec
 
       - name: Keep screenshots from failed system tests
