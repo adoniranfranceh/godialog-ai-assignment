@@ -59,6 +59,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432
+      FRONTEND_HOST: http://localhost:3000
+      RAILS_ENV: test
       REDIS_URL: redis://redis:6379/1
 
     services:
@@ -67,24 +70,16 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_HOST: postgres
-          RAILS_ENV: test
-        ports:
-          - 5432:5432
+          POSTGRES_DB: godialog_test
         options: >-
           --health-cmd="pg_isready -U postgres"
-          --health-interval=10s
+          --health-interval=5s
           --health-timeout=5s
-          --health-retries=5
+          --health-retries=10
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-          build-essential libpq-dev
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -92,34 +87,23 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Wait for Postgres to be ready
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'yarn'
+
+      - name: Install JavaScript dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Install system dependencies
         run: |
-          until pg_isready -h postgres -U postgres; do
-            echo "Waiting for postgres..."
-            sleep 2
-          done
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+          build-essential libpq-dev
 
       - name: Prepare database
-        env:
-          RAILS_ENV: test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_HOST: postgres
-          REDIS_URL: redis://redis:6379/1
-        run: |
-          bundle exec rails db:create db:schema:load
+        run: bin/rails db:create db:schema:load
 
-      - name: Run RSpec
-        env:
-          RAILS_ENV: test
-          DATABASE_URL: postgres://postgres:postgres@postgres:5432/test
-          REDIS_URL: redis://redis:6379/1
+      - name: Run RSpec tests
         run: bundle exec rspec
-
-      - name: Keep screenshots from failed system tests
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: screenshots
-          path: ${{ github.workspace }}/tmp/screenshots
-          if-no-files-found: ignore
