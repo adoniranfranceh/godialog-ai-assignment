@@ -18,8 +18,6 @@ export function subscribeToChatbot(chatbotId, callbacks) {
       },
 
       received(data) {
-        console.log("Received:", data)
-
         if (data.type === 'history') {
           callbacks.onHistory?.(data.messages, data.has_more)
           return
