@@ -21,7 +21,7 @@ RSpec.describe ProcessBotResponseJob, type: :job do
 
   before do
     allow(subject).to receive(:simulate_typing_delay)
-    allow(Chatbot).to receive(:find).with(7).and_return(chatbot) 
+    allow(Chatbot).to receive(:find_by).with(id: 7).and_return(chatbot)
     allow(ChatMessageSerializer).to receive(:new).with(bot_message).and_return(serializer)
   end
 
