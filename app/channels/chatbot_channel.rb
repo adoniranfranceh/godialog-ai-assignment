@@ -56,8 +56,6 @@ class ChatbotChannel < ApplicationCable::Channel
 
   def handle_user_left
     create_and_broadcast_system_message("#{current_user_email} left the chat")
-  rescue => e
-    Rails.logger.error("Error handling user left: #{e.message}")
   end
 
   def valid_message?(message)
