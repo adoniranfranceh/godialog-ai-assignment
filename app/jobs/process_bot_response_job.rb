@@ -1,10 +1,12 @@
 class ProcessBotResponseJob < ApplicationJob
   queue_as :chatbot_responses
 
-  retry_on StandardError, wait: :exponentially_longer, attempts: 3
+  retry_on StandardError, attempts: 3
 
   def perform(chatbot_id:, greeting: false, message_content: nil)
-    chatbot = Chatbot.find(chatbot_id)
+    chatbot = Chatbot.find_by(id: chatbot_id)
+
+    return unless chatbot
 
     response = if greeting
       generate_greeting(chatbot)
