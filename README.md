@@ -47,7 +47,12 @@ A aplicação estará acessível em http://localhost:3000.
 Para fazer login ou teste, crie uma conta usando o formulário de cadastro, ou se o seed for configurado para criar usuários:
 
 -Exemplo de Credenciais:
+  **Usuário**
    - email: `user1@godialog.ai`;
+   - password: `password123`
+
+   **Admin**
+   - email: `admin@godialog.ai`
    - password: `password123`
 
 ## Documentação da API
