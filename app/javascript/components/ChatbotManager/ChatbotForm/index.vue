@@ -50,7 +50,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['saved'])
+const emit = defineEmits(['saved', 'cancel', 'back']);
 
 const isNew = computed(() => props.chatbot === '' || !props.chatbot?.id)
 

@@ -9,7 +9,7 @@
 
 <script setup>
 defineProps({
-  message: String,
+  message: Object,
   formatTime: Function
 })
 </script>

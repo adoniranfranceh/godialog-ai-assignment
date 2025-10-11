@@ -20,8 +20,7 @@
     <ChatInterface
       v-if="currentView === 'chat'"
       :chatbot="selectedChatbot"
-      @close="closeChat"
-      @back="currentView = 'list'"
+      @back="closeChat"
     />
 </template>
 
