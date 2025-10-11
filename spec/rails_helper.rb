@@ -6,8 +6,8 @@ require 'rspec/rails'
 require 'simplecov'
 
 SimpleCov.start 'rails' do
+  add_filter 'channels/application_cable/connection.rb'
   add_filter 'mailers'
-  add_filter 'jobs'
   add_filter 'helpers'
 end
 
