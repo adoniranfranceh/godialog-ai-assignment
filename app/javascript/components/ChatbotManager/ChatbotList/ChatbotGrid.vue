@@ -35,7 +35,7 @@
           Edit
         </button>
         <button
-          @click="deleteChatbot(bot.id)"
+          @click="$emit('delete-chat', bot.id)"
           class="btn-delete"
         >
           <Icon icon="mdi:delete-outline" class="icon" />
@@ -52,17 +52,6 @@ import { Icon } from '@iconify/vue';
 defineProps({
   chatbots: Array
 })
-
-async function deleteChatbot(id) {
-  if (!confirm('Are you sure you want to delete this chatbot?')) return
-
-  const response = await fetch(`/api/chatbots/${id}`, { method: 'DELETE' })
-  if (response.ok) {
-    chatbots.value = chatbots.value.filter(bot => bot.id !== id)
-  } else {
-    alert('Error deleting chatbot.')
-  }
-}
 </script>
 
 <style scoped>

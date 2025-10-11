@@ -5,6 +5,7 @@
       :chatbots="chatbotsData"
       @new-chatbot="openForm"
       @edit-chatbot="openForm"
+      @delete-chat="handleDelete"
       @open-chat="openChat"
     />
 
@@ -13,6 +14,7 @@
       :chatbot="selectedChatbot"
       @saved="handleSaved"
       @cancel="currentView = 'list'"
+      @back="closeForm"
     />
 
     <ChatInterface
@@ -50,8 +52,34 @@ const openForm = (bot) => {
 }
 
 const closeForm = () => currentView.value = 'list'
-const handleSaved = () => {
-  closeForm()
+
+const handleSaved = (chatbotSaved) => {
+  const existingIndex = chatbotsData.value.findIndex(bot => bot.id === chatbotSaved.id);
+
+  if (existingIndex !== -1) {
+    const updatedList = [...chatbotsData.value];
+    updatedList[existingIndex] = chatbotSaved;
+    chatbotsData.value = updatedList;
+  } else {
+    chatbotsData.value = [...chatbotsData.value, chatbotSaved];
+  }
+
+  closeForm();
+}
+
+async function handleDelete(id) {
+  if (!confirm('Are you sure you want to delete this chatbot?')) return
+
+  try {
+    const response = await fetch(`/api/chatbots/${id}`, { method: 'DELETE' })
+    if (!response.ok) throw new Error('Error deleting chatbot.')
+
+    chatbotsData.value = chatbotsData.value.filter(bot => bot.id !== id)
+
+  } catch (error) {
+    console.error('Delete error:', error)
+    alert(`Failed to delete chatbot: ${error.message}`)
+  }
 }
 
 async function fetchChatbots() {

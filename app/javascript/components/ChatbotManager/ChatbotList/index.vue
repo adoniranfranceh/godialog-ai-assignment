@@ -14,6 +14,7 @@
         :chatbots="chatbots"
         @edit-chatbot="$emit('edit-chatbot', $event)"
         @test-chat="$emit('open-chat', $event)"
+        @delete-chat="$emit('delete-chat', $event)"
       />
 
       <div v-else class="empty-state">
@@ -33,7 +34,6 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
 import { Icon } from '@iconify/vue'
 import ChatbotHeader from './ChatbotHeader.vue'
 import ChatbotGrind from './ChatbotGrid.vue'
@@ -42,7 +42,6 @@ defineProps({
   chatbots: { type: Array, required: true },
   loading: Boolean
 })
-
 </script>
 
 <style scoped>

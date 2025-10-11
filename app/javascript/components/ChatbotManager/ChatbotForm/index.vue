@@ -76,8 +76,9 @@ const handleSubmit = async () => {
   isSubmitting.value = true
 
   try {
-    await saveChatbot(formData.value)
-    emit('saved')
+    const dataSaved = await saveChatbot(formData.value)
+
+    emit('saved', dataSaved)
   } catch (error) {
     console.error('Save error:', error)
     alert(`Failed to save chatbot: ${error.message}`)
