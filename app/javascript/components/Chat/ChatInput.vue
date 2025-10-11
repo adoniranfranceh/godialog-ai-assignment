@@ -20,6 +20,7 @@
 <script setup>
 import { ref } from 'vue'
 import { Icon } from '@iconify/vue'
+import { defineEmits } from 'vue'
 
 defineProps({
   disabled: {
