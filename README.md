@@ -48,7 +48,7 @@ Rode o seed
 *Garanta que os containers estejam levantados*
 
 ```bash
-docker-compose exec rails db:seed
+docker-compose exec app rails db:seed
 ```
 
 A aplicação estará acessível em http://localhost:3000.
@@ -91,7 +91,7 @@ Testes básicos foram implementados usando RSpec para a lógica crítica do back
 ### Para rodar os testes:
 Garanta que os containers estejam levantados
 ```
-docker-compose exec web rspec
+docker-compose exec app rspec
 ```
 
 ## Reflexão
