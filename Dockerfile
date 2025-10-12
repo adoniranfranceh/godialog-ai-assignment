@@ -12,6 +12,7 @@ RUN apt-get update -qq && \
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
 
+COPY package.json yarn.lock ./
 RUN yarn install
 
 COPY . .
